@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/content/blog/LLM Architectures/Sarvam_30B.md",
+                "file": "src/content/blog/Projects/Article_Assistant.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Sarvam_30B"
+              "title": "Article_Assistant"
             }
           }
         ],
@@ -205,6 +205,8 @@
   },
   "active": "b8ceec2defa72cfc",
   "lastOpenFiles": [
+    "public/Article Assistant System Design.png",
+    "src/content/blog/LLM Architectures/Sarvam_30B.md",
     "dist/Pasted image 20261121104205.png",
     "dist/Pasted image 20261121103134.png",
     "dist/Pasted image 20261121103055.png",
@@ -215,7 +217,6 @@
     "dist/Pasted image 20261118191610.png",
     "dist/Pasted image 20261118191036.png",
     "dist/Pasted image 20261118191011.png",
-    "dist/Pasted image 20261118190947.png",
     "dist/blog/gpu/nvidia/index.html",
     "dist/blog/finetuning/finetuning/index.html",
     "dist/blog/gpu/gpu_architecture/index.html",
@@ -227,7 +228,6 @@
     "dist/blog/finetuning",
     "dist/blog",
     "src/content/blog/LLM Architectures/Attention Mechanism.md",
-    "src/content/blog/LLM Architectures/Sarvam_30B.md",
     "src/content/blog/LLM Architectures/Positional Encoding.md",
     "src/content/blog/FineTuning/FineTuning.md",
     "src/content/blog/GPU/GPU_Architecture.md",

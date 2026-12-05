@@ -1,6 +1,7 @@
 
 ---
 import Layout from '../../layouts/Layout.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
 import { getCollection, render } from 'astro:content';
 
 const getPostSlug = (post: { id: string }) =>
@@ -75,21 +76,6 @@ const formatDate = (date: Date) =>
         <span class="nav-toggle-icon"></span>
       </button>
 
-      {categoryPosts.length > 1 && (
-        <button
-          class="mobile-category-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="category-drawer"
-          aria-label="Open article navigation"
-          data-mobile-category-toggle
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M4 5h16M4 12h16M4 19h16" />
-          </svg>
-        </button>
-      )}
-
       <a href="/" class="brand" aria-label="Articles Home">
         <span class="brand-mark" aria-hidden="true"></span>
         Articles
@@ -98,11 +84,52 @@ const formatDate = (date: Date) =>
       <nav class="nav" id="main-nav" aria-label="Main navigation">
         <a href="/" class="nav-link" aria-current={isHome ? 'page' : undefined}>Home</a>
         <a href="/blog" class="nav-link" aria-current={isArticles ? 'page' : undefined}>Articles</a>
+        <ThemeToggle />
       </nav>
     </div>
   </header>
 
-  <main class="article-page">
+  {(categoryPosts.length > 1 || tocItems.length > 0) && (
+    <div class="mobile-article-bar" aria-label="Article navigation controls">
+      {categoryPosts.length > 1 && (
+        <button
+          class="mobile-bar-btn mobile-bar-btn--series"
+          type="button"
+          aria-expanded="false"
+          aria-controls="category-drawer"
+          aria-label={`Open ${category} articles`}
+          data-mobile-category-toggle
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="mobile-bar-btn-text">{category}</span>
+          <span class="mobile-bar-btn-count">{currentTopicIndex + 1}/{categoryPosts.length}</span>
+        </button>
+      )}
+
+      {tocItems.length > 0 && (
+        <button
+          class="mobile-bar-btn mobile-bar-btn--toc"
+          type="button"
+          aria-expanded="false"
+          aria-controls="desktop-toc-panel"
+          aria-label="Open table of contents"
+          data-mobile-toc-toggle
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M8 12h12M11 18h9" />
+          </svg>
+          <span class="mobile-bar-btn-text">Contents</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+      )}
+    </div>
+  )}
+
+  <main class:list={['article-page', { 'has-toc': tocItems.length > 0 }]}>
     <div class="article-grid">
 
       <article class="article-content">
@@ -125,27 +152,31 @@ const formatDate = (date: Date) =>
         {(previousPost || nextPost) && (
           <nav class="article-nav" aria-label="Previous and next articles">
             {previousPost ? (
-              <a href={`/blog/${getPostSlug(previousPost)}`} class="article-nav-link" rel="prev">
-                <span class="article-nav-label">← Previous</span>
-                <strong>{previousPost.data.title}</strong>
+              <a href={`/blog/${getPostSlug(previousPost)}`} class="article-nav-link article-nav-link--prev" rel="prev">
+                <span class="article-nav-kicker">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                  Previous
+                </span>
+                <strong class="article-nav-title">{previousPost.data.title}</strong>
               </a>
             ) : (
-              <span class="article-nav-link article-nav-disabled">
-                <span class="article-nav-label">← Previous</span>
-                <strong>Start of series</strong>
-              </span>
+              <div class="article-nav-spacer" aria-hidden="true"></div>
             )}
 
             {nextPost ? (
-              <a href={`/blog/${getPostSlug(nextPost)}`} class="article-nav-link" rel="next">
-                <span class="article-nav-label">Next →</span>
-                <strong>{nextPost.data.title}</strong>
+              <a href={`/blog/${getPostSlug(nextPost)}`} class="article-nav-link article-nav-link--next" rel="next">
+                <span class="article-nav-kicker">
+                  Next
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+                <strong class="article-nav-title">{nextPost.data.title}</strong>
               </a>
             ) : (
-              <span class="article-nav-link article-nav-disabled">
-                <span class="article-nav-label">Next →</span>
-                <strong>End of series</strong>
-              </span>
+              <div class="article-nav-spacer" aria-hidden="true"></div>
             )}
           </nav>
         )}
@@ -154,169 +185,219 @@ const formatDate = (date: Date) =>
     </div>
   </main>
 
-  {/* DESKTOP ARTICLE NAVIGATION */}
+  {/* DESKTOP ARTICLE NAVIGATION (Unified Series Dock) */}
 
   {categoryPosts.length > 1 && (
-    <>
+    <aside
+      class="series-dock"
+      id="desktop-category-panel"
+      aria-label={`Articles in ${category}`}
+      data-series-dock
+    >
       <button
-        class="reading-panel-toggle reading-panel-toggle--left"
+        class="series-dock-trigger"
         type="button"
-        aria-label="Open article navigation"
+        aria-label={`Open ${category} articles`}
         aria-expanded="false"
         aria-controls="desktop-category-panel"
         data-panel-toggle="category"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 5h16M4 12h16M4 19h16" />
-        </svg>
+        <span class="series-rail-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
+        <span class="series-rail-steps" aria-hidden="true">
+          {categoryPosts.map((item) => (
+            <span
+              class:list={[
+                'series-rail-dot',
+                { 'is-current': item.id === post.id },
+              ]}
+            />
+          ))}
+        </span>
       </button>
 
-      <aside
-        class="reading-panel reading-panel--left"
-        id="desktop-category-panel"
-        aria-label={`Articles in ${category}`}
-        data-reading-panel="category"
-        hidden
-      >
-        <div class="reading-panel-heading">
-          <h2>{category}</h2>
+      <div class="series-dock-content" data-series-content inert>
+        <div class="series-sidebar-header">
+          <div class="series-sidebar-heading">
+            <h2>{category}</h2>
+            <span class="series-sidebar-count">
+              {currentTopicIndex + 1} / {categoryPosts.length} articles
+            </span>
+          </div>
 
           <button
             type="button"
-            class="panel-close"
+            class="series-collapse-btn"
             aria-label="Close article navigation"
+            title="Close article navigation"
             data-desktop-category-close
           >
-            ×
-          </button>
-        </div>
-
-        <ul class="category-list">
-          {categoryPosts.map((item) => (
-            <li class="category-item">
-              <a
-                href={`/blog/${getPostSlug(item)}`}
-                class:list={[
-                  'category-link',
-                  { 'is-current': item.id === post.id },
-                ]}
-                aria-current={item.id === post.id ? 'page' : undefined}
-              >
-                {item.data.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    </>
-  )}
-
-{/* DESKTOP TABLE OF CONTENTS */}
-
-  {tocItems.length > 0 && (
-    <>
-      <button
-        class="reading-panel-toggle reading-panel-toggle--right"
-        type="button"
-        aria-label="Show table of contents"
-        aria-expanded="false"
-        aria-controls="desktop-toc-panel"
-        data-panel-toggle="toc"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <path d="M9 8h8M9 12h8M9 16h5M6 8h.01M6 12h.01M6 16h.01" />
-        </svg>
-      </button>
-
-      <aside
-        class="reading-panel reading-panel--right"
-        id="desktop-toc-panel"
-        aria-label="Table of contents"
-        data-reading-panel="toc"
-        hidden
-      >
-        <div class="reading-panel-heading">
-          <h2>Contents</h2>
-          <button
-            type="button"
-            class="panel-close"
-            aria-label="Close table of contents"
-            data-toc-close
-          >
-            ×
-          </button>
-        </div>
-
-        <ul class="toc-list">
-          {tocItems.map((heading) => (
-            <li class:list={['toc-item', `toc-item--depth-${heading.depth}`]}>
-              <a
-                class="toc-link"
-                href={`#${heading.slug}`}
-                data-heading-id={heading.slug}
-                title={heading.text}
-              >
-                <span>{heading.text}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    </>
-  )}
-
-  {/* MOBILE ARTICLE NAVIGATION (Left side drawer) */}
-
-  {categoryPosts.length > 1 && (
-    <>
-      <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
-
-      <aside
-        class="category-drawer"
-        id="category-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Articles in ${category}`}
-        aria-hidden="true"
-        data-category-drawer
-        inert
-      >
-        <div class="drawer-header">
-          <h2 class="drawer-title">{category}</h2>
-
-          <button
-            class="drawer-close"
-            type="button"
-            aria-label="Close article navigation"
-            data-drawer-close
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M18 6 6 18M6 6l12 12" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
         </div>
 
-        <div class="drawer-content">
-          <ul class="drawer-category-list">
-            {categoryPosts.map((item) => (
+        <div class="series-sidebar-body">
+          <ul class="series-list">
+            {categoryPosts.map((item, index) => (
               <li>
                 <a
                   href={`/blog/${getPostSlug(item)}`}
                   class:list={[
-                    'drawer-category-link',
+                    'series-link',
                     { 'is-current': item.id === post.id },
                   ]}
                   aria-current={item.id === post.id ? 'page' : undefined}
                 >
-                  {item.data.title}
+                  <span class="series-link-index">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item.data.title}</span>
                 </a>
               </li>
             ))}
           </ul>
         </div>
-      </aside>
-    </>
+      </div>
+    </aside>
+  )}
+
+  {/* TABLE OF CONTENTS (Unified Minimap -> Hover Preview -> Pinned Dock) */}
+
+  {tocItems.length > 0 && (
+    <aside
+      class="toc-dock"
+      id="desktop-toc-panel"
+      aria-label="Table of contents"
+      data-toc-dock
+    >
+      <button
+        class="toc-dock-minimap"
+        type="button"
+        aria-label="Show table of contents"
+        data-toc-trigger
+      >
+        {tocItems.map((heading) => (
+          <span
+            class:list={['toc-rail-bar', `toc-rail-bar--depth-${heading.depth}`]}
+            data-toc-bar-id={heading.slug}
+          />
+        ))}
+      </button>
+
+      <div class="toc-dock-content" data-toc-content inert>
+        <div class="toc-dock-header">
+          <button
+            type="button"
+            class="toc-pin-btn"
+            aria-label="Pin table of contents"
+            aria-pressed="false"
+            title="Pin table of contents"
+            data-toc-pin
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5" />
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+            </svg>
+          </button>
+
+          <h2>Table of Contents</h2>
+
+          <button
+            type="button"
+            class="toc-mobile-close"
+            aria-label="Close table of contents"
+            data-toc-close
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="toc-dock-body">
+          <ul class="toc-list">
+            {tocItems.map((heading) => (
+              <li class:list={['toc-item', `toc-item--depth-${heading.depth}`]}>
+                <a
+                  class="toc-link"
+                  href={`#${heading.slug}`}
+                  data-heading-id={heading.slug}
+                  title={heading.text}
+                >
+                  <span>{heading.text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </aside>
+  )}
+
+  {/* MOBILE & DESKTOP SHARED BACKDROP + MOBILE SERIES DRAWER */}
+
+  {(categoryPosts.length > 1 || tocItems.length > 0) && (
+    <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
+  )}
+
+  {categoryPosts.length > 1 && (
+    <aside
+      class="category-drawer"
+      id="category-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Articles in ${category}`}
+      aria-hidden="true"
+      data-category-drawer
+      inert
+    >
+      <div class="series-sidebar-header">
+        <div class="series-sidebar-heading">
+          <h2>{category}</h2>
+          <span class="series-sidebar-count">
+            {currentTopicIndex + 1} / {categoryPosts.length} articles
+          </span>
+        </div>
+
+        <button
+          class="series-collapse-btn"
+          type="button"
+          aria-label="Close article navigation"
+          data-drawer-close
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-content">
+        <ul class="series-list">
+          {categoryPosts.map((item, index) => (
+            <li>
+              <a
+                href={`/blog/${getPostSlug(item)}`}
+                class:list={[
+                  'series-link',
+                  { 'is-current': item.id === post.id },
+                ]}
+                aria-current={item.id === post.id ? 'page' : undefined}
+              >
+                <span class="series-link-index">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>{item.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
   )}
 
   <script>
@@ -324,12 +405,12 @@ const formatDate = (date: Date) =>
 
     const desktopView = window.matchMedia('(min-width: 1025px)');
 
+    const seriesDock = document.querySelector<HTMLElement>('[data-series-dock]');
+
+    const seriesContent = document.querySelector<HTMLElement>('[data-series-content]');
+
     const desktopToggle = document.querySelector<HTMLButtonElement>(
       '[data-panel-toggle="category"]'
-    );
-
-    const desktopPanel = document.querySelector<HTMLElement>(
-      '[data-reading-panel="category"]'
     );
 
     const desktopClose = document.querySelector<HTMLButtonElement>(
@@ -338,6 +419,10 @@ const formatDate = (date: Date) =>
 
     const mobileToggle = document.querySelector<HTMLButtonElement>(
       '[data-mobile-category-toggle]'
+    );
+
+    const mobileTocToggle = document.querySelector<HTMLButtonElement>(
+      '[data-mobile-toc-toggle]'
     );
 
     const mobileDrawer = document.querySelector<HTMLElement>(
@@ -352,9 +437,27 @@ const formatDate = (date: Date) =>
       '[data-drawer-close]'
     );
 
+    const tocDock = document.querySelector<HTMLElement>('[data-toc-dock]');
+
+    const tocTrigger = document.querySelector<HTMLButtonElement>('[data-toc-trigger]');
+
+    const tocContent = document.querySelector<HTMLElement>('[data-toc-content]');
+
+    const tocClose = document.querySelector<HTMLButtonElement>('[data-toc-close]');
+
+    const tocPin = document.querySelector<HTMLButtonElement>('[data-toc-pin]');
+
+    const TOC_OPEN_KEY = 'articles-toc-open';
+
+    let mobileSeriesOpen = false;
+    let mobileTocOpen = false;
+    let isTocFrozen = false;
+    let isTocPreviewing = false;
+    let previewLeaveTimer: number | undefined;
+
     function getSavedState(): boolean {
       try {
-        return sessionStorage.getItem(CATEGORY_NAV_KEY) === 'true';
+        return localStorage.getItem(CATEGORY_NAV_KEY) === 'true';
       } catch {
         return false;
       }
@@ -362,26 +465,60 @@ const formatDate = (date: Date) =>
 
     function saveState(open: boolean) {
       try {
-        sessionStorage.setItem(CATEGORY_NAV_KEY, String(open));
+        localStorage.setItem(CATEGORY_NAV_KEY, String(open));
       } catch {
         // Storage unavailable.
       }
+    }
+
+    function getSavedTocState(): boolean {
+      try {
+        return localStorage.getItem(TOC_OPEN_KEY) === 'true';
+      } catch {
+        return false;
+      }
+    }
+
+    function saveTocState(open: boolean) {
+      try {
+        localStorage.setItem(TOC_OPEN_KEY, String(open));
+      } catch {
+        // Storage unavailable.
+      }
+    }
+
+    function syncMobileBackdropAndLock() {
+      const isDesktop = desktopView.matches;
+      const anyMobileDrawer = !isDesktop && (mobileSeriesOpen || mobileTocOpen);
+
+      if (drawerBackdrop) {
+        drawerBackdrop.classList.toggle('is-open', anyMobileDrawer);
+      }
+
+      document.body.classList.toggle('drawer-is-open', anyMobileDrawer);
     }
 
     function updateNavigation() {
       const open = getSavedState();
       const isDesktop = desktopView.matches;
       const showDesktop = open && isDesktop;
-      const showMobile = open && !isDesktop;
+      const showMobile = !isDesktop && mobileSeriesOpen;
 
-      if (desktopPanel) {
-        desktopPanel.hidden = !showDesktop;
-        desktopPanel.classList.toggle('is-open', showDesktop);
+      document.documentElement.setAttribute('data-series-open', String(showDesktop));
+
+      if (seriesDock) {
+        seriesDock.classList.toggle('is-open', showDesktop);
+        seriesDock.setAttribute('aria-hidden', String(!isDesktop));
+        seriesDock.inert = !isDesktop;
+      }
+
+      if (seriesContent) {
+        seriesContent.inert = !showDesktop;
       }
 
       if (desktopToggle) {
-        desktopToggle.hidden = !isDesktop || showDesktop;
         desktopToggle.setAttribute('aria-expanded', String(showDesktop));
+        desktopToggle.inert = !isDesktop || showDesktop;
       }
 
       if (mobileDrawer) {
@@ -390,91 +527,217 @@ const formatDate = (date: Date) =>
         mobileDrawer.inert = !showMobile;
       }
 
-      if (drawerBackdrop) {
-        drawerBackdrop.classList.toggle('is-open', showMobile);
-      }
-
-      // The floating open button must disappear while the drawer is open.
       if (mobileToggle) {
-        mobileToggle.hidden = showMobile || isDesktop;
         mobileToggle.setAttribute('aria-expanded', String(showMobile));
       }
 
-      document.body.classList.toggle('drawer-is-open', showMobile);
+      syncMobileBackdropAndLock();
     }
 
     function setNavigation(open: boolean) {
-      saveState(open);
+      if (desktopView.matches) {
+        saveState(open);
+      } else {
+        mobileSeriesOpen = open;
+        if (open) mobileTocOpen = false;
+      }
       updateNavigation();
+      syncTocUI();
     }
 
-    desktopToggle?.addEventListener('click', () => {
-      setNavigation(true);
-    });
+    function syncTocUI() {
+      const isDesktop = desktopView.matches;
+      const desktopExpanded = isDesktop && (isTocFrozen || isTocPreviewing);
+      const mobileVisible = !isDesktop && mobileTocOpen;
+      const contentInteractive = desktopExpanded || mobileVisible;
 
+      document.documentElement.setAttribute(
+        'data-toc-open',
+        String(isDesktop && isTocFrozen)
+      );
+
+      if (tocDock) {
+        tocDock.classList.toggle('is-open', isDesktop && isTocFrozen);
+        tocDock.classList.toggle(
+          'is-preview',
+          isDesktop && isTocPreviewing && !isTocFrozen
+        );
+        tocDock.classList.toggle('is-mobile-open', mobileVisible);
+        tocDock.setAttribute('aria-hidden', String(!isDesktop && !mobileVisible));
+        tocDock.inert = !isDesktop && !mobileVisible;
+      }
+
+      if (tocTrigger) {
+        tocTrigger.inert = !isDesktop || desktopExpanded;
+      }
+
+      if (tocContent) {
+        tocContent.inert = !contentInteractive;
+      }
+
+      if (tocPin) {
+        const pinLabel = isTocFrozen
+          ? 'Unpin table of contents'
+          : 'Pin table of contents';
+        tocPin.setAttribute('aria-pressed', String(isTocFrozen));
+        tocPin.setAttribute('aria-label', pinLabel);
+        tocPin.setAttribute('title', pinLabel);
+      }
+
+      if (mobileTocToggle) {
+        mobileTocToggle.setAttribute('aria-expanded', String(mobileVisible));
+      }
+
+      syncMobileBackdropAndLock();
+    }
+
+    function setTocFrozen(open: boolean, keepPreview = false) {
+      window.clearTimeout(previewLeaveTimer);
+      isTocFrozen = open;
+      isTocPreviewing = open ? false : keepPreview;
+      saveTocState(open);
+      syncTocUI();
+    }
+
+    function setMobileToc(open: boolean) {
+      mobileTocOpen = open;
+      if (open) {
+        mobileSeriesOpen = false;
+        updateNavigation();
+      }
+      syncTocUI();
+    }
+
+    function showTocPreview() {
+      if (!desktopView.matches || isTocFrozen) return;
+      window.clearTimeout(previewLeaveTimer);
+      isTocPreviewing = true;
+      syncTocUI();
+    }
+
+    function scheduleHideTocPreview() {
+      if (!desktopView.matches || isTocFrozen) return;
+      window.clearTimeout(previewLeaveTimer);
+      previewLeaveTimer = window.setTimeout(() => {
+        if (!isTocFrozen) {
+          isTocPreviewing = false;
+          syncTocUI();
+        }
+      }, 180);
+    }
+
+    desktopToggle?.addEventListener('click', () => setNavigation(true));
     desktopClose?.addEventListener('click', () => {
       setNavigation(false);
+      desktopToggle?.focus();
     });
 
-    mobileToggle?.addEventListener('click', () => {
-      setNavigation(true);
-    });
-
+    mobileToggle?.addEventListener('click', () => setNavigation(!mobileSeriesOpen));
     drawerClose?.addEventListener('click', () => {
       setNavigation(false);
       mobileToggle?.focus();
     });
 
+    mobileTocToggle?.addEventListener('click', () => setMobileToc(!mobileTocOpen));
+
     drawerBackdrop?.addEventListener('click', () => {
-      setNavigation(false);
+      mobileSeriesOpen = false;
+      mobileTocOpen = false;
+      updateNavigation();
+      syncTocUI();
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && mobileDrawer?.classList.contains('is-open')) {
+      if (event.key !== 'Escape' || desktopView.matches) return;
+      if (mobileSeriesOpen) {
         setNavigation(false);
         mobileToggle?.focus();
+      } else if (mobileTocOpen) {
+        setMobileToc(false);
+        mobileTocToggle?.focus();
       }
     });
 
-    desktopView.addEventListener('change', updateNavigation);
+    tocDock?.addEventListener('mouseenter', showTocPreview);
+    tocDock?.addEventListener('mouseleave', scheduleHideTocPreview);
+    tocDock?.addEventListener('focusin', showTocPreview);
+    tocDock?.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (!tocDock.contains(next)) {
+        scheduleHideTocPreview();
+      }
+    });
 
-    // Restore navigation state on article load.
+    tocTrigger?.addEventListener('click', () => showTocPreview());
+
+    tocPin?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!desktopView.matches) return;
+      if (isTocFrozen) {
+        setTocFrozen(false, true);
+      } else {
+        setTocFrozen(true);
+      }
+    });
+
+    tocDock?.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (target?.closest('[data-toc-close]') || target?.closest('[data-toc-pin]')) {
+        return;
+      }
+
+      if (!desktopView.matches && target?.closest('.toc-link')) {
+        setMobileToc(false);
+      }
+    });
+
+    tocClose?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!desktopView.matches) {
+        setMobileToc(false);
+        mobileTocToggle?.focus();
+      }
+    });
+
+    desktopView.addEventListener('change', () => {
+      if (desktopView.matches) {
+        mobileSeriesOpen = false;
+        mobileTocOpen = false;
+      }
+      updateNavigation();
+      syncTocUI();
+    });
+
+    // Restore saved desktop states on load (mobile drawers always start closed).
+    isTocFrozen = getSavedTocState();
     updateNavigation();
+    syncTocUI();
 
-    // TOC controls.
-    const tocToggle = document.querySelector<HTMLButtonElement>(
-      '[data-panel-toggle="toc"]'
-    );
-
-    const tocPanel = document.querySelector<HTMLElement>(
-      '[data-reading-panel="toc"]'
-    );
-
-    const tocClose = document.querySelector<HTMLButtonElement>(
-      '[data-toc-close]'
-    );
-
-    function setToc(open: boolean) {
-      if (!tocPanel || !tocToggle) return;
-
-      tocPanel.hidden = !open;
-      tocPanel.classList.toggle('is-open', open);
-      tocToggle.hidden = open;
-
-      tocToggle.setAttribute('aria-expanded', String(open));
-      tocToggle.setAttribute(
-        'aria-label',
-        open ? 'Hide table of contents' : 'Show table of contents'
-      );
-    }
-
-    tocToggle?.addEventListener('click', () => setToc(true));
-    tocClose?.addEventListener('click', () => setToc(false));
-
-    // Active section tracking.
+    // Active section tracking (updates both sidebar links and closed minimap bars).
     const tocLinks = Array.from(
       document.querySelectorAll<HTMLAnchorElement>('.toc-link')
     );
+
+    const tocRailBars = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-toc-bar-id]')
+    );
+
+    function setActiveHeading(activeId: string) {
+      tocLinks.forEach((link) => {
+        const active = link.dataset.headingId === activeId;
+        link.classList.toggle('is-active', active);
+
+        if (active) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      tocRailBars.forEach((bar) => {
+        bar.classList.toggle('is-active', bar.dataset.tocBarId === activeId);
+      });
+    }
 
     const tocSections = tocLinks
       .map((link) => {
@@ -483,6 +746,10 @@ const formatDate = (date: Date) =>
         return target ? { link, target } : null;
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    if (tocSections.length) {
+      setActiveHeading(tocSections[0].target.id);
+    }
 
     if ('IntersectionObserver' in window && tocSections.length) {
       const observer = new IntersectionObserver(
@@ -496,18 +763,7 @@ const formatDate = (date: Date) =>
 
           if (!visible.length) return;
 
-          const activeId = visible[0].target.id;
-
-          tocLinks.forEach((link) => {
-            const active = link.dataset.headingId === activeId;
-            link.classList.toggle('is-active', active);
-
-            if (active) {
-              link.setAttribute('aria-current', 'location');
-            } else {
-              link.removeAttribute('aria-current');
-            }
-          });
+          setActiveHeading(visible[0].target.id);
         },
         {
           rootMargin: '-100px 0px -65% 0px',
