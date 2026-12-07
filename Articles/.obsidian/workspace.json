@@ -13,30 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/content/blog/LLM Architectures/Positional Encoding.md",
+                "file": "src/content/blog/RL/Reinforce Learning.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Positional Encoding"
-            }
-          },
-          {
-            "id": "b8ceec2defa72cfc",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "src/content/blog/Projects/Article_Assistant.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Article_Assistant"
+              "title": "Reinforce Learning"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -203,53 +188,53 @@
       "bases:Create new base": false
     }
   },
-  "active": "b8ceec2defa72cfc",
+  "active": "7da85ddda9ea6cd3",
   "lastOpenFiles": [
-    "public/Article Assistant System Design.png",
-    "src/content/blog/LLM Architectures/Sarvam_30B.md",
-    "dist/Pasted image 20261121104205.png",
-    "dist/Pasted image 20261121103134.png",
-    "dist/Pasted image 20261121103055.png",
-    "dist/Pasted image 20261121102945.png",
-    "dist/Pasted image 20261121102928.png",
-    "dist/Pasted image 20261121075722.png",
-    "dist/Pasted image 20261118191633.png",
-    "dist/Pasted image 20261118191610.png",
-    "dist/Pasted image 20261118191036.png",
-    "dist/Pasted image 20261118191011.png",
-    "dist/blog/gpu/nvidia/index.html",
-    "dist/blog/finetuning/finetuning/index.html",
-    "dist/blog/gpu/gpu_architecture/index.html",
-    "dist/blog/gpu/nvidia",
-    "dist/blog/finetuning/finetuning",
-    "dist/blog/gpu/gpu_architecture",
-    "dist/blog/gpu",
-    "dist/blog/index.html",
-    "dist/blog/finetuning",
-    "dist/blog",
-    "src/content/blog/LLM Architectures/Attention Mechanism.md",
-    "src/content/blog/LLM Architectures/Positional Encoding.md",
-    "src/content/blog/FineTuning/FineTuning.md",
-    "src/content/blog/GPU/GPU_Architecture.md",
-    "src/content/blog/GPU/Nvidia.md",
-    "src/content/blog/LLM Architectures/Normalization.md",
-    "src/content/blog/LLM Architectures/MLP.md",
-    "src/content/blog/LLM Architectures/LLM Architecture.md",
-    "src/content/blog/GPU/GPU.md",
-    "src/content/blog/LLM Architectures/Untitled.md",
-    "src/content/blog/LLM Architectures/Untitled 1.md",
-    "Untitled.md",
+    "dist/blog/rl/reinforce-learning/index.html",
+    "dist/blog/rl/reinforce-learning",
+    "dist/blog/rl",
+    "dist/blog/llm-architectures/normalization/index.html",
+    "dist/blog/llm-architectures/positional-encoding/index.html",
+    "dist/blog/llm-architectures/sarvam_30b/index.html",
+    "dist/blog/llm-architectures/attention-mechanism/index.html",
+    "dist/blog/llm-architectures/mlp/index.html",
+    "dist/blog/llm-architectures/normalization",
+    "dist/blog/llm-architectures/positional-encoding",
+    "dist/blog/llm-architectures/sarvam_30b",
+    "dist/Pasted image 20261105214137.png",
+    "dist/Pasted image 20261105214125.png",
+    "dist/Pasted image 20261105214109.png",
+    "dist/Pasted image 20261105214051.png",
+    "dist/Pasted image 20261105213230.png",
+    "dist/Pasted image 20261105212705.png",
+    "dist/Article Assistant System Design.png",
+    "dist/Pasted image 20261108201839.png",
+    "dist/Pasted image 20261105214528.png",
+    "dist/Pasted image 20261105214424.png",
+    "src/content/projects/Article_Assistant.md",
+    "node_modules/rehype-mathjax/readme.md",
+    "node_modules/remark-math/readme.md",
+    "node_modules/mdast-util-math/readme.md",
     "node_modules/katex/src/metrics/README.md",
-    "node_modules/unist-util-position-from-estree/readme.md",
-    "node_modules/mdast-util-mdx-jsx/readme.md",
-    "node_modules/recma-jsx/readme.md",
-    "node_modules/estree-util-build-jsx/readme.md",
-    "node_modules/unist-util-visit-children/readme.md",
-    "node_modules/array-iterate/readme.md",
-    "node_modules/@types/mdx/README.md",
-    "node_modules/astring/README.md",
-    "node_modules/astring/CHANGELOG.md",
-    "node_modules/micromark-util-events-to-acorn/readme.md",
-    "node_modules/remark-mdx/readme.md"
+    "node_modules/katex/node_modules/commander/Readme.md",
+    "node_modules/katex/contrib/mathtex-script-type/README.md",
+    "node_modules/katex/contrib/mhchem/README.md",
+    "node_modules/katex/contrib/copy-tex/README.md",
+    "node_modules/katex/contrib/auto-render/README.md",
+    "node_modules/katex/dist/README.md",
+    "node_modules/katex/README.md",
+    "node_modules/@types/katex/README.md",
+    "src/content/blog/FineTuning/FineTuning.md",
+    "src/content/blog/GPU/Nvidia.md",
+    "src/content/blog/GPU/GPU_Architecture.md",
+    "src/content/blog/LLM Architectures/Sarvam_30B.md",
+    "src/content/blog/Projects/Article_Assistant.md",
+    "src/content/blog/RL/Reinforce Learning.md",
+    "src/content/blog/LLM Architectures/Attention Mechanism.md",
+    "src/content/blog/LLM Architectures/MLP.md",
+    "src/content/blog/LLM Architectures/Positional Encoding.md",
+    "src/content/blog/LLM Architectures/Normalization.md",
+    "2026-12-06.md",
+    "src/content/blog/LLM Architectures/LLM Architecture.md"
   ]
 }

@@ -1,7 +1,7 @@
 
 ---
 import Layout from '../../layouts/Layout.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import { getCollection, render } from 'astro:content';
 
 const getPostSlug = (post: { id: string }) =>
@@ -50,9 +50,6 @@ const nextPost =
     ? categoryPosts[currentTopicIndex + 1]
     : null;
 
-const isHome = Astro.url.pathname === '/';
-const isArticles = Astro.url.pathname.startsWith('/blog');
-
 const formatDate = (date: Date) =>
   new Date(date).toLocaleDateString('en-US', {
     month: 'short',
@@ -63,31 +60,7 @@ const formatDate = (date: Date) =>
 
 <Layout title={post.data.title} description={post.data.description}>
 
-  <header class="site-header">
-    <div class="site-header-inner">
-      <button
-        class="nav-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="main-nav"
-        aria-label="Toggle navigation menu"
-        data-nav-toggle
-      >
-        <span class="nav-toggle-icon"></span>
-      </button>
-
-      <a href="/" class="brand" aria-label="Articles Home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        Articles
-      </a>
-
-      <nav class="nav" id="main-nav" aria-label="Main navigation">
-        <a href="/" class="nav-link" aria-current={isHome ? 'page' : undefined}>Home</a>
-        <a href="/blog" class="nav-link" aria-current={isArticles ? 'page' : undefined}>Articles</a>
-        <ThemeToggle />
-      </nav>
-    </div>
-  </header>
+  <SiteHeader showNavToggle={true} />
 
   {(categoryPosts.length > 1 || tocItems.length > 0) && (
     <div class="mobile-article-bar" aria-label="Article navigation controls">
@@ -97,7 +70,7 @@ const formatDate = (date: Date) =>
           type="button"
           aria-expanded="false"
           aria-controls="category-drawer"
-          aria-label={`Open ${category} articles`}
+          aria-label={`Open ${category} technical blogs`}
           data-mobile-category-toggle
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -191,13 +164,13 @@ const formatDate = (date: Date) =>
     <aside
       class="series-dock"
       id="desktop-category-panel"
-      aria-label={`Articles in ${category}`}
+      aria-label={`Technical blogs in ${category}`}
       data-series-dock
     >
       <button
         class="series-dock-trigger"
         type="button"
-        aria-label={`Open ${category} articles`}
+        aria-label={`Open ${category} technical blogs`}
         aria-expanded="false"
         aria-controls="desktop-category-panel"
         data-panel-toggle="category"
@@ -224,7 +197,7 @@ const formatDate = (date: Date) =>
           <div class="series-sidebar-heading">
             <h2>{category}</h2>
             <span class="series-sidebar-count">
-              {currentTopicIndex + 1} / {categoryPosts.length} articles
+              {currentTopicIndex + 1} / {categoryPosts.length} blogs
             </span>
           </div>
 
@@ -351,7 +324,7 @@ const formatDate = (date: Date) =>
       id="category-drawer"
       role="dialog"
       aria-modal="true"
-      aria-label={`Articles in ${category}`}
+      aria-label={`Technical blogs in ${category}`}
       aria-hidden="true"
       data-category-drawer
       inert
@@ -360,7 +333,7 @@ const formatDate = (date: Date) =>
         <div class="series-sidebar-heading">
           <h2>{category}</h2>
           <span class="series-sidebar-count">
-            {currentTopicIndex + 1} / {categoryPosts.length} articles
+            {currentTopicIndex + 1} / {categoryPosts.length} blogs
           </span>
         </div>
 

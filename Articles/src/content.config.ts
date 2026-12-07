@@ -16,4 +16,18 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const projects = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './.astro/obsidian-content/projects',
+  }),
+
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    category: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, projects };
