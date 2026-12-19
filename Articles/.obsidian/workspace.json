@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/content/blog/RL/Reinforce Learning.md",
+                "file": "src/content/blog/5D Parallelism/Data Parallelism.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Reinforce Learning"
+              "title": "Data Parallelism"
             }
           }
         ]
@@ -190,6 +190,30 @@
   },
   "active": "7da85ddda9ea6cd3",
   "lastOpenFiles": [
+    "src/content/blog/RL/Reinforce Learning.md",
+    "src/content/blog/5D Parallelism/Data Parallelism.md.md",
+    "src/content/blog/5D Parallelism/Data Parallelism.md",
+    "src/content/blog/LLM Architectures/Sarvam_30B.md",
+    "src/content/blog/LLM Architectures/Positional Encoding.md",
+    "src/content/blog/LLM Architectures/Normalization.md",
+    "src/content/blog/LLM Architectures/MLP.md",
+    "src/content/blog/LLM Architectures/Attention Mechanism.md",
+    "src/content/blog/GPU/Nvidia.md",
+    "src/content/blog/GPU/GPU_Architecture.md",
+    "src/content/blog/FineTuning/FineTuning.md",
+    "public/Pasted image 20261219175308.png",
+    "public/Pasted image 20261219125250.png",
+    "public/Pasted image 20261219125229.png",
+    "public/Pasted image 20261219125211.png",
+    "public/Pasted image 20261219125146.png",
+    "public/Pasted image 20261219124457.png",
+    "public/Pasted image 20261219124436.png",
+    "public/Pasted image 20261219124418.png",
+    "public/Pasted image 20261219124347.png",
+    "public/Pasted image 20261219123352.png",
+    "2026-12-17.md",
+    "src/content/blog/5D Parallelism",
+    "Untitled",
     "dist/blog/rl/reinforce-learning/index.html",
     "dist/blog/rl/reinforce-learning",
     "dist/blog/rl",
@@ -198,19 +222,6 @@
     "dist/blog/llm-architectures/sarvam_30b/index.html",
     "dist/blog/llm-architectures/attention-mechanism/index.html",
     "dist/blog/llm-architectures/mlp/index.html",
-    "dist/blog/llm-architectures/normalization",
-    "dist/blog/llm-architectures/positional-encoding",
-    "dist/blog/llm-architectures/sarvam_30b",
-    "dist/Pasted image 20261105214137.png",
-    "dist/Pasted image 20261105214125.png",
-    "dist/Pasted image 20261105214109.png",
-    "dist/Pasted image 20261105214051.png",
-    "dist/Pasted image 20261105213230.png",
-    "dist/Pasted image 20261105212705.png",
-    "dist/Article Assistant System Design.png",
-    "dist/Pasted image 20261108201839.png",
-    "dist/Pasted image 20261105214528.png",
-    "dist/Pasted image 20261105214424.png",
     "src/content/projects/Article_Assistant.md",
     "node_modules/rehype-mathjax/readme.md",
     "node_modules/remark-math/readme.md",
@@ -224,17 +235,6 @@
     "node_modules/katex/dist/README.md",
     "node_modules/katex/README.md",
     "node_modules/@types/katex/README.md",
-    "src/content/blog/FineTuning/FineTuning.md",
-    "src/content/blog/GPU/Nvidia.md",
-    "src/content/blog/GPU/GPU_Architecture.md",
-    "src/content/blog/LLM Architectures/Sarvam_30B.md",
-    "src/content/blog/Projects/Article_Assistant.md",
-    "src/content/blog/RL/Reinforce Learning.md",
-    "src/content/blog/LLM Architectures/Attention Mechanism.md",
-    "src/content/blog/LLM Architectures/MLP.md",
-    "src/content/blog/LLM Architectures/Positional Encoding.md",
-    "src/content/blog/LLM Architectures/Normalization.md",
-    "2026-12-06.md",
-    "src/content/blog/LLM Architectures/LLM Architecture.md"
+    "src/content/blog/Projects/Article_Assistant.md"
   ]
 }
