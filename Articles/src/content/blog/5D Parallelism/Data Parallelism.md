@@ -78,6 +78,22 @@ Activations also consume 2 bytes per element, but unlike the other components, a
 $$N = h \cdot v + L \cdot (12h^2 + 13h) + 2h$$
 
 Now we know which components are involved in the model during training, how each component is stored, and how much memory it consumes. Let's explore some common methods used to efficiently manage memory during training.
+
+### Activation Recomputation
+Activations are intermediate output values of each layers used to calculate the gradients. As the Activations are needed only in the backward propagation, activation recomputation compute those activation again in the backward pass instead of storing it in the forward pass. As the activation are not stored in the forward pass, it saves memory. But calculating the activation in backward pass is like performing the forward pass again. It adds more compute. To balance this, only a selected activations are stored. where the backward propagation computes activations for the discarded layers and uses the stored activation.
+Let's consider the neural network which has 4 hidden layers. 
+Gradient Checkpointing stores the intermediate outputs from the layer 2 and layer 4 in the gradient checkpoint 1 and 2 respectively.
+the Intermediate outputs from layer 1 and layer 3 are discarded. During the backward propagation
+Layer 4 - uses the activations in the gradient checkpoint 2 and compute the gradients
+Layer 3 - No Activation is present. It uses the activations stored in the gradient checkpoint 1 for the layer 2 and perform the forward pass for layer 3. Activations in the gradient checkpoint 1 is considered as the input for the layer 3. After completing the forward pass it has the activations for layer 3 and compute the gradient
+Layer 2 - Uses the activations stores in the gradient checkpoint 1 and computes the gradients
+Layer 1 - Layer 1 doesn't has stored activations in the gradient checkpoint or no previous stored gradient checkpoint to perform forward pass. But along with gradient checkpoints for the activation, the input x is always stored. for those initial layers which doesn't has any gradient checkpoints the input x is used to perform the forward pass to get the activations which is then used to calculate the gradients.
+
+All the activations calculated during the backpropagation are discarded once they are utilized. after computing layer 3 gradient the computed activations are not needed so it is discarded. likewise after computing gradients for layer 1 the computed activations are discarded.
+![](Pasted%20image%2020261220090829.png)
+Activation recomputation reduces the memory consumption by the activations but it increases the compute overload during the backward propagation. Activation Recomputation is a tradeoff approach to balance the memory for activations and compute.
+Selection of the gradient checkpoint decides the memory reduction for activation and compute overhead in the backward propagation.
+
 ### Gradient Accumulation
 
 In a typical neural network, the input is multiplied by the weight matrix during the forward pass, and then the loss is calculated. After calculating the loss, the gradients of the loss with respect to the activations and weights are computed, and these gradients are used to optimize the weights with the goal of reducing the loss. After a set of iterations, the loss decreases and the model converges.
@@ -99,8 +115,11 @@ Optimizing memory and compute is common because people experience both on a sing
 
 Accessing memory within a GPU has much lower latency than accessing data from another GPU. For example, an NVIDIA H100 GPU has an internal memory bandwidth of **3.35 TB/s**. When scaling to multiple GPUs:
 
-- **Within a Node (Intra-node):** 8 GPUs are connected together using **NVLink** and a routing mechanism called **NVSwitch** to form a **Node**. On the H100, **NVLink 4** provides a bidirectional bandwidth of **900 GB/s** per GPU, keeping latency manageable within the node.
-- **Across Nodes (Inter-node):** Connecting multiple nodes is typically done via **InfiniBand NDR**, which offers a bandwidth of 50 GB/s per link. This introduces significantly higher latency than intra-node communication.
+**Within a Node (Intra-node):** 8 GPUs are connected together using **NVLink** and a routing mechanism called **NVSwitch** to form a **Node**. On the H100, **NVLink 4** provides a bidirectional bandwidth of **900 GB/s** per GPU, keeping latency manageable within the node.
+![](Pasted%20image%2020261220093416.png)
+
+**Across Nodes (Inter-node):** Connecting multiple nodes is typically done via **InfiniBand NDR**, which offers a bandwidth of 50 GB/s per link. This introduces significantly higher latency than intra-node communication.
+![](Pasted%20image%2020261220092912.png)
 
 These bandwidth differences show that GPU communication adds significant latency to the system, directly affecting GPU throughput. Because of this, **intra-node** communication (within the same node) is strongly preferred over **inter-node** communication (across nodes).
 
@@ -110,10 +129,12 @@ Ultimately, orchestrating multiple GPUs involves balancing trade-offs among **Me
 Let's consider a model that can fit on a single GPU, with a dataset so large that processing it sequentially on one GPU would be far too slow. Normally, datasets are streamed in batches from disk or CPU RAM and processed one batch at a time. When we have multiple GPUs, we can utilize them to increase training throughput—processing more tokens in parallel per step and speeding up overall training time. To do that, we shard the data and distribute a batch shard to each GPU. Since modern models are also too large to fit on a single GPU—which we will explore in detail under Model Parallelism techniques—let's focus solely on the data for now.
 
 Let's shard the data into $N$ parts, store those $N$ shards across $N$ GPUs, and train the model on each shard independently. It sounds so simple—we've utilized all the GPUs and sped up training time. **No!** Training a model on different shards of data independently will result in $N$ different models. After training, we would be left with $N$ models across $N$ GPUs. But we don't want $N$ models—we want 1 model trained on all the data.
+![](Pasted%20image%2020261220112232.png)
 
 Let's focus on why we end up with $N$ models instead of 1: the weights of the model across the $N$ GPUs diverge. Initially, all models are initialized with the same weights. However, when each model sees different data, it calculates different losses, computes different gradients, and updates its weights independently, resulting in $N$ different models.
 
 To fix that, we need the same weights across all GPUs. The weights diverge during the weight update step, which is based on the gradient. So if we have the **same gradient** across all GPUs, we will perform the same weight update, resulting in 1 unified model. But how do we get the same gradient? We use **All-Reduce** to sum the gradients across all GPUs and then divide by $N$ to get the average gradient (ensuring the magnitude stays consistent regardless of how many GPUs we use). Having the same gradient ensures identical weight updates, keeping all models synchronized.
+![](Pasted%20image%2020261220112300.png)
 
 Let's explore how these gradients are shared across GPUs:
 ![](Pasted%20image%2020261219115048.png)
@@ -231,13 +252,19 @@ So an All-Reduce operation transfers $2 \times (N - 1) \times \frac{K}{N}$ data 
 
 
 So now we know how gradients are shared across GPUs using All-Reduce, ensuring that all GPUs hold the same gradient values and therefore maintain the same model weights.
-
+![](Pasted%20image%2020261220113725.png)
 GPUs perform the forward pass, followed by backpropagation, and then the All-Reduce operation runs to synchronize the gradients. However, if we look at the timeline and how the GPU operates, it does not perform any compute while waiting for the All-Reduce operation to finish. Since our main goal in parallelism is to utilize the GPU efficiently, let's optimize this workflow.
 ## Overlap Gradient Synchronization
-In a model's backward pass, the gradients are calculated for the last layer first, then sequentially back to the first layer. As soon as the last layer's gradients are calculated, we can share them through the All-Reduce operation handled by NCCL while the GPU continues computing the gradients for the previous layers. With this overlapped gradient synchronization, we use the compute efficiently instead of leaving it waiting for the All-Reduce communication operations to finish.
+Let's look at the model. A Model is composed of multiple layers. In terms of sequential layers, each layer is processed one after other. let's consider a 3 sequential hidden layer neural network. In the Model the GPU Process the layer 1, 2 and then 3 in the forward pass. In the backward pass it process the layer 3 first, layer 2 and then layer 1.
+![](Pasted%20image%2020261220115205.png)
+As there is a significant time spend on the gradient synchronization after completing the backward process. Overlap gradient synchronization performs the gradient synchronization performs the synchronization once the tensors in the layers have the gradients instead of waiting for all the gradients to be calculated in the model
+![](Pasted%20image%2020261220115228.png)
+As Each layer contains multiple tensors, the tensors are sharded and once each shard's gradient is computed then its gradient are synchronized.
+In the diagram each layer 3 contains 2 shards of tensors, as 3rd layer's first shard grad is available it performs the gradient synchronization, subsequently each shard calls the all reduce mechanism for gradient synchronization. So GPU computes gradients for subsequent layers, NCCL synchronizes the shards of computed layers tensors. Therefor the waiting time for the GPU is reduced significantly and GPU Compute is utilized efficiently.
 
 ## Bucketing Gradients
-Instead of performing gradient synchronization for each individual tensor, bucketing gradients groups the gradients from a set of layers into a bucket and then performs gradient synchronization via All-Reduce. This reduces communication overhead by cutting down the number of separate synchronization calls. You can think of this approach as batching operations to use infrastructure resources efficiently—similarly, bucketing gradients reduces communication cost by processing a group of layers together.
+Instead of performing gradient synchronization for shards of each layer, bucketing gradients groups the gradients of a layers or set of layers into a bucket and then performs gradient synchronization via All-Reduce. This reduces communication overhead by cutting down the number of separate synchronization calls. You can think of this approach as batching operations to use infrastructure resources efficiently—similarly, bucketing gradients reduces communication cost by processing a group of layers together.
+![](Pasted%20image%2020261220115241.png)
 
 ## Gradient Accumulation
 In Gradient Accumulation, the individual forward and backward passes across micro-batches can be processed independently because the model weights remain the same until the optimizer step is performed. The term "independently" is key in parallelism: it means those forward and backward passes can run on different GPUs, after which the gradients are synchronized and the weights are updated in the optimizer step. Therefore, Gradient Accumulation can be combined with Data Parallelism.
@@ -269,6 +296,7 @@ Let's put all the operations together:
 - The optimizer step is performed using that reduced gradient shard, updating only that GPU's assigned parameter shard.
 - The updated parameter shards are synchronized across all GPUs using the All-Gather operation.
 - All models now have the same weights across GPUs, and the next training step's forward pass continues.
+![](Pasted%20image%2020261220130232.png)
 
 Let's look at the memory optimization:
 $$2N + 2N + \frac{12N}{N_d}$$
@@ -296,6 +324,7 @@ Let's put it all together:
 - The optimizer step is performed using the reduced gradient shard, updating that GPU's assigned parameter shard.
 - The updated parameter shards are synchronized across all GPUs using the All-Gather operation.
 - All models now have the same weights across GPUs, and the next training step's forward pass continues.
+![](Pasted%20image%2020261220131916.png)
 
 Let's look at the memory optimization:
 $$2N + \frac{2N + 12N}{N_d}$$
@@ -311,6 +340,8 @@ During the backward pass, the same pattern repeats: each GPU collects the requir
 
 Unlike ZeRO-1 and ZeRO-2, ZeRO-3 does not need a final All-Gather after the optimizer step to synchronize updated weights across GPUs, because no GPU stores the full model permanently. At any point in time, each GPU only holds its assigned parameter shard, temporarily collecting other shards via All-Gather when needed for forward or backward computation, and synchronizing gradients via Reduce-Scatter for its optimizer step.
 
+![](Pasted%20image%2020261220132801.png)
+
 Let's look at the memory optimization:
 $$\frac{2N + 2N + 12N}{N_d}$$
 
@@ -324,6 +355,7 @@ References:
 3. [All Reduce - Andrew Gibiansky](https://andrew.gibiansky.com/blog/machine-learning/baidu-allreduce/)
 4. [ZeRO Optimization: Stages 1, 2, and 3](https://mbrenndoerfer.com/writing/zero-optimization-stages-optimizer-gradient-parameter-partitioning)
 5. [Data-Parallel Distributed Training of Deep Learning Models](https://siboehm.com/articles/22/data-parallel-training)
+6. [Fully Sharded Data Parallel: faster AI training with fewer GPUs Engineering at Meta -](https://engineering.fb.com/2021/07/15/open-source/fsdp/)
 
 
 
