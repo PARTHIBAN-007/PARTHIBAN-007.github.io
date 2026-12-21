@@ -59,8 +59,11 @@ The warmup stage is the initial stage where each GPU is capped at a maximum numb
 Here is the number of forward passes for each GPU:
 
 GPU 1 - 4 (4 - 0)
+
 GPU 2 - 3 (4 - 1)
+
 GPU 3 - 2 (4 - 2)
+
 GPU 4 - 1 (4 - 3)
 
 The steady state is the next state; it starts when the backward pass is initiated for a micro-batch. It is a state where there is a mix of forward and backward passes, and in 1F1B, a backward pass is preferred whenever there is both a forward request for micro-batch $n$ and a backward request for micro-batch $m$ (alternating one forward and one backward pass).
@@ -81,15 +84,24 @@ Interleaved 1F1B is an extension of 1F1B where pipeline parallelism splits the m
 Let's consider a 16-layer model and how the layers are distributed in the 1F1B and Interleaved 1F1B parallelism approaches:
 
 **1F1B:** 
-GPU 1 - 1, 2, 3, 4 
+
+GPU 1 - 1, 2, 3, 4
+
 GPU 2 - 5, 6, 7, 8
+
 GPU 3 - 9, 10, 11, 12 
+
 GPU 4 - 13, 14, 15, 16
 
+
 **Interleaved 1F1B:**
+
 GPU 1 - 1, 2, 9, 10
+
 GPU 2 - 3, 4, 11, 12
+
 GPU 3 - 5, 6, 13, 14
+
 GPU 4 - 7, 8, 15, 16
 
 Because the layers on each GPU are not contiguous, a single forward pass for a micro-batch cannot be completed on each device in one visit. So a micro-batch goes through all the GPUs for the first half of the layers and then comes back to GPU 1 to go through the GPUs again for the second half of the layers. So here, it performs the forward pass for the first half, the forward pass for the second half, the backward pass for the second half, and the backward pass for the first half. It involves a communication tradeoff, as each micro-batch has to pass through all the devices multiple times (twice here) to complete a single forward and backward pass, adding communication overhead in exchange for a smaller pipeline bubble
