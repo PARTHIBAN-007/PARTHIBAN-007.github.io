@@ -83,7 +83,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "f7b68b013e7b0eb0",
@@ -190,6 +191,9 @@
   },
   "active": "7da85ddda9ea6cd3",
   "lastOpenFiles": [
+    "public/Pasted image 20261222214944.png",
+    "src/content/blog/5D Parallelism/Data Parallelism.md",
+    "src/content/blog/5D Parallelism/Pipeline Parallelism.md",
     "src/content/blog/LLM Architectures/MLP.md",
     "src/content/blog/LLM Architectures/Positional Encoding.md",
     "src/content/blog/LLM Architectures/Attention Mechanism.md",
@@ -197,7 +201,6 @@
     "src/content/blog/GPU/Nvidia.md",
     "src/content/blog/GPU/GPU_Architecture.md",
     "src/content/blog/FineTuning/FineTuning.md",
-    "src/content/blog/5D Parallelism/Pipeline Parallelism.md",
     "public/Pasted image 20261221195639.png",
     "public/Pasted image 20261221195625.png",
     "public/Pasted image 20261221195603.png",
@@ -208,7 +211,6 @@
     "public/Pasted image 20261220214935.png",
     "public/Pasted image 20261220212015.png",
     "public/Pasted image 20261220205906.png",
-    "src/content/blog/5D Parallelism/Data Parallelism.md",
     "src/content/blog/LLM Architectures/Sarvam_30B.md",
     "src/content/blog/RL/Reinforce Learning.md",
     "src/content/blog/5D Parallelism/Data Parallelism.md.md",
