@@ -10,7 +10,7 @@ GPUs are designed for parallel performance, whereas a traditional CPU performs o
 Multiple GPUs are orchestrated to perform operations at a higher scale. It is like bringing parallelism across multiple GPUs, which are themselves designed for parallelism.
 blog series on 5D Parallelism is written based on the Hugging Face Ultra-Scale Playbook
 
-> Blog series on 5D Parallelism is written based on the [Hugging Face Ultra-Scale Playbo](https://huggingface.co/spaces/nanotron/ultrascale-playbook)
+> Blog series on 5D Parallelism is written based on the [Hugging Face Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook)
 
 ![](Pasted%20image%2020261219083110.png)
 

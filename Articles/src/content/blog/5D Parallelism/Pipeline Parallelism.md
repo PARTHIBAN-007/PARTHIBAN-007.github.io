@@ -6,7 +6,7 @@ date: 2026-12-21
 ---
 [Data Parallelism](https://parthiban-007.github.io/blog/5d-parallelism/data-parallelism/) blog explains how data is distributed across multiple GPUs and how each approach increase the efficiency of the system by having a tradeoff among Memory, Compute and Communications. Let's explore how model is distributed across GPUs and how pipeline parallelism distributes the model across GPUs.
 
-> Blog series on 5D Parallelism is written based on the [Hugging Face Ultra-Scale Playbo](https://huggingface.co/spaces/nanotron/ultrascale-playbook)
+> Blog series on 5D Parallelism is written based on the [Hugging Face Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook)
 
 As LLMs grow from billions to trillions of parameters, a single GPU can't store all of them. The model has to be distributed across GPUs. Pipeline Parallelism distributes the model across GPUs by dividing it into groups of layers and processing each group sequentially. Since LLMs have sequential Transformer blocks, those blocks are distributed across GPUs.
 
