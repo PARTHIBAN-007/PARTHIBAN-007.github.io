@@ -80,8 +80,9 @@ Then, the attention weights are multiplied with the Value matrix of each head to
 In this classical MHA, the weights are sharded across columns to split into heads, and the steps till the context vector for each head are independent. Splitting across columns and independent operations indicate that the Column Linear operation can be performed on the sharded weights so that a head or a group of heads can be allocated to a GPU, where each GPU has the input $X$ (no need for broadcasting in TP as each GPU already holds the input $X$) and the heads' weights. Each GPU performs all the operations to generate the context vector for each head independently. The MHA mechanism defaults to applying Column Linear and distributes across GPUs. But let's look at the next step for the context vector: after each GPU/head produces its respective context vector, all the heads' context vectors should be aggregated and multiplied with $W_o$ to produce the final context vector.
 
 Let's look at Row Linear, which shards the rows of the weight matrix, and to match the matrix multiplication rule, the input $X$ is sharded across columns. Now look at the context vector, which is just a grouping of the context vectors of all heads in columns. If we bring that in, the context vector of each head does not need to be grouped, and the weight matrix $W_o$ can be sharded across rows so each GPU can process the output projection on the same GPU, where each GPU holds a row shard of the weight matrix. Now the sharded weights' partial final context vectors on each head have to be summed so that they match the final context vector, so an All-Reduce operation is performed, which brings the final context vector to each GPU. Let's put all the shards and communication operations in a diagram.
+![](Pasted%20image%2020261225083637.png)
 
-![](Pasted%20image%2020261224215732.png)
+$W_{q1}, W_{k1}, W_{v1}$ are column-sharded weights of $Q, K,$ and $V$, and the operations performed on those sharded weights (heads) produce the column-sharded context vector through a series of operations. Context vectors 1 and 2, which are column-sharded, match with the Row Linear multiplication rule where the first matrix has to be column-sharded to match with the row-sharded second matrix. So $W_{o1}$ and $W_{o2}$, which are row-sharded, produce the partial final context vectors 1 and 2, which are then summed and synced across GPUs using All-Reduce.
 
 The rank of TP should be $\le$ No. of Heads. A GPU should hold at least one head. The Multi-Head Attention mechanism supports TP natively as one head or a group of heads can be allocated to a GPU, since the number of Query, Key, and Value heads are the same as the number of heads. But attention mechanisms like Grouped-Query Attention and Multi-Query Attention have different head configurations for Keys and Values. So it requires careful attention to orchestrate Tensor Parallelism in the attention mechanism with respect to the kind of mechanism.
 
@@ -92,7 +93,8 @@ Tensor Parallelism uses only the All-Reduce communication operation, while the o
 Let's consider a traditional MLP Block, explore it, and then look at how to perform Tensor Parallelism on it.
 
 An MLP Block is an Expansion–Contraction block which projects the vector $x$ into a higher dimension so that it can learn representations in higher dimensions (`intermediate_size`), and then returns the learned information by down-projecting the higher dimension (`intermediate_size`) back to the original dimension. It is a simple network designed in an expansion–contraction style.
-![](Pasted%20image%2020261224214117.png)
+![](Pasted%20image%2020261225082720.png)
+
 
 Let's explore the actual process. The up-projection is performed by multiplying $x$ with Linear Layer 1 (weight matrix 1), to which an activation function is applied, and then the up-projected value is multiplied with Linear Layer 2 (weight matrix 2) to produce the output.
 
@@ -103,11 +105,44 @@ In the MLP Block there are no native shards; here it involves two multiplication
 Each GPU holds the full $x$ as it is synced across ranks in TP. Now, the weights of Linear Layer 1 and Linear Layer 2 have to be sharded across GPUs.
 
 Let's shard the Linear Layer 1 weights across GPUs using Column Linear. Each shard is distributed across GPUs, and then the sharded results are passed through the activation function, where activation functions like GELU or Swish are element-wise operations performed individually on each element. Before passing to Layer 2, each GPU only holds a shard; let's look at Row Linear. In Row Linear, when the weights are sharded across rows, the corresponding input has to be sharded across columns. Since the intermediate results are already sharded across columns, each GPU simply holds the row-sharded weights of Linear Layer 2. So the 2 linear layers are applied on $x$ following a column split and then a row split. As the Row Linear partial outputs have to be summed back together, it needs an All-Reduce so that the output of the MLP block is the same across all GPUs. As we notice, both the Attention Mechanism and the MLP Block perform Column Linear and Row Linear sequentially. After performing Column Linear, there would normally have to be an All-Gather step in theory to sync the outputs; however, because Row Linear requires the input to be sharded across columns, the All-Gather operation is skipped in the Column Linear step, and Row Linear performs the All-Reduce to synchronize the final outputs.
-![](Pasted%20image%2020261224220312.png)
+![](Pasted%20image%2020261225082159.png)
+$L1_{W1}$ and $L1_{W2}$ are column-sharded weights of Layer 1, where the results are the column-sharded `intermediate_results_1` and `intermediate_results_2` of Layer 1. These match with the multiplication rule of Row Linear, where $L2_{W1}$ and $L2_{W2}$ are row-sharded weights of Layer 2. The partial outputs $x_1$ and $x_2$ are summed and synced across GPUs using All-Reduce to get the final output $x$.
 
 We performed Column Linear for Layer 1 directly. If we had chosen to perform Row Linear first, the input $x$ would have to be partitioned—which is not a big issue as all GPUs hold the complete $x$, so each GPU just uses its part of $x$—and after Row Linear an All-Reduce is compulsory; then if Column Linear is performed next, it also adds an All-Gather step. So a Row Linear → Column Linear ordering adds more latency. If we choose to perform Row Linear → Row Linear, it adds more latency than all other choices. Column Linear → Column Linear is not preferred because the Column Linear → Row Linear nature of matrix multiplication works well without intermediate communication.
+![](Pasted%20image%2020261225085414.png)
 
-Tensor Parallelism shards the weights across GPUs, and it is performed on the Attention and MLP Blocks. But an LLM architecture also includes operations such as Embeddings, LayerNorm, and Dropout which require the complete hidden dimension and are not handled by standard Tensor Parallelism.
+Tensor Parallelism shards the weights across GPUs, and it is performed on the Attention and MLP Blocks. But an LLM architecture also includes operations such as LayerNorm and Dropout which require the complete hidden dimension and are not handled by standard Tensor Parallelism.
+
+A typical Transformer Block diagram is displayed with the Attention Block, MLP Block, and LayerNorm, and it doesn't include Dropout. This is because Dropout is performed within the Attention Block and MLP Block—it applies dropout before sending the output to the next block.
+
+Even though it is displayed here as being handled by Tensor Parallelism—and the diagrams for TP in the Attention Block and MLP Block are explained without Dropout but most LLMs have a dropout layer that needs to be addressed along with LayerNorm. The dropouts within a head computation are easily handled because each GPU holds a group of heads within it, making it a local operation. However, a dropout operation on the final output is more complex, as it performs dropout on the output computed after the All-Reduce synchronization across all GPUs.
+
+Let's explore how LayerNorm and Dropout are handled.
+
+## Sequence Parallelism
+
+Sequence Parallelism is a parallelism approach which is performed along with Tensor Parallelism to handle orchestration across the components that Tensor Parallelism doesn't cover. LayerNorm, and Dropout require the complete hidden dimension of a vector $x$, not the sequence dimension—whereas in Tensor Parallelism, Row Linear splits the input $x$ along the hidden dimension.
+![](Pasted%20image%2020261225090709.png)
+
+Let's consider LayerNorm:
+
+$$\text{LayerNorm}(x) = \gamma \cdot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$$
+
+where $\mu$ is the mean of $x$ along the hidden dimension, and $\sigma^2$ is the variance calculated along the hidden dimension. 
+
+If $x$ is sharded across the hidden dimension, then each GPU computes the mean and variance for only a shard, and each GPU ends up with a different mean and variance. That is not the standard LayerNorm approach, so $x$ is not sharded across the hidden dimension. It can be sharded across the sequence length instead, as each LayerNorm operation is performed for each token vector independently. If the operation were BatchNorm, it would require the full batch across $x$, but LayerNorm only performs normalization on each vector $x$ across the hidden dimension independently.
+
+Let's consider Dropout. Dropout is an operation which randomly deactivates some neurons so that each neuron can contribute to the model's performance. Without dropout, only certain neurons contribute heavily to the performance while others don't contribute anything significant. When random deactivation turns off a neuron that contributes to the model's performance, to manage the loss, other neurons have to step up and eventually also contribute to the model's performance. The term "neurons" is used to refer to classical neural network terminology, but in practice, dropout sets the activations to zero (and scales the remaining ones) so that a neuron doesn't activate. The Dropout operation is performed along the hidden dimension for each vector—it deactivates elements with probability $p$ along the hidden dimension of each vector.
+
+Let's bring together the working of Tensor Parallelism and Sequence Parallelism in a Transformer Block:
+![](Pasted%20image%2020261225110317.png)
+$X$, which has a dimension of $(\text{batch size}, \text{sequence length}, \text{hidden dimension})$, is sharded along the sequence length to form $x_1(b, s/2, h)$ and $x_2(b, s/2, h)$ to preserve the hidden dimension, since LayerNorm is computed based on the hidden dimension. After LayerNorm 1, the outputs have to be all-gathered because the Attention mechanism (which performs Column Linear) requires the complete $x$, so an All-Gather operation is performed across GPUs, resulting in $X(b, s, h)$. After Column Linear, Row Linear is performed, which results in the partial context vector outputs on each GPU. Here is the important difference: in naive TP, because Dropout is duplicated on each GPU and the MLP block requires the complete $x$, a full **All-Reduce** (Reduce-Scatter + All-Gather) is performed right after Attention so that every GPU holds the complete $X$. In TP + SP, however, Dropout is distributed across GPUs—so instead of running the full `All-Reduce`, **only the first phase (Reduce-Scatter)** is performed after Attention. This leaves each GPU with the summed, sequence-sharded context vector $(b, s/2, h)$, on which Dropout is performed directly with the same output shape. The residual connection doesn't need any dimension change because the input to LayerNorm 1 and the output of Dropout share the same shape $(b, s/2, h)$.
+
+Now, the MLP block requires the complete $x$, but LayerNorm 2 sits before the MLP block. So the same sequence-sharded $x(b, s/2, h)$ is passed directly to LayerNorm 2. Once LayerNorm 2 is done, the **second phase (All-Gather)** of Attention's split `All-Reduce` is completed here, reconstructing the complete $X(b, s, h)$ for the MLP block. The MLP block then performs Column Linear and Row Linear, producing partial outputs of shape $(b, s, h)$ on each GPU.
+
+Likewise, the All-Reduce for the MLP block is split in the exact same way: the **first phase (Reduce-Scatter)** is performed right after the MLP block so each GPU holds the sequence-sharded outputs $x_1$ and $x_2$ of shape $(b, s/2, h)$. Dropout is performed on this sequence-sharded $x$ and passed straight into the **next block's LayerNorm 1**, after which the **second phase (All-Gather)** completes right before the next Attention block. In total, the Tensor + Sequence Parallelism approach splits the two `All-Reduce` operations per Transformer block across the block boundaries without adding any extra communication.
+
+
 
 **References:**
 - [The Ultra-Scale Playbook - a Hugging Face Space by nanotron](https://huggingface.co/spaces/nanotron/ultrascale-playbook?section=tensor_parallelism)
