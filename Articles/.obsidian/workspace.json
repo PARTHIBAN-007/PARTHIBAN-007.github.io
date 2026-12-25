@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "src/content/blog/5D Parallelism/Tensor Parallelism.md",
+                "file": "src/content/blog/5D Parallelism/Context Parallelism.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Tensor Parallelism"
+              "title": "Context Parallelism"
             }
           }
         ]
@@ -193,29 +193,29 @@
   },
   "active": "7da85ddda9ea6cd3",
   "lastOpenFiles": [
-    "public/Pasted image 20261225110317.png",
-    "public/Pasted image 20261225105625.png",
-    "public/Pasted image 20261225090709.png",
-    "public/Pasted image 20261225085414.png",
-    "public/Pasted image 20261225084934.png",
-    "public/Pasted image 20261225083637.png",
-    "public/Pasted image 20261225083259.png",
-    "public/Pasted image 20261225082720.png",
-    "public/Pasted image 20261225082159.png",
     "src/content/blog/5D Parallelism/Data Parallelism.md",
+    "src/content/blog/5D Parallelism/Context Parallelism.md",
     "src/content/blog/5D Parallelism/Tensor Parallelism.md",
     "src/content/blog/5D Parallelism/Pipeline Parallelism.md",
-    "public/Pasted image 20261224220312.png",
-    "public/Pasted image 20261224215732.png",
-    "src/content/blog/LLM Architectures/MLP.md",
-    "src/content/blog/LLM Architectures/Positional Encoding.md",
-    "src/content/blog/LLM Architectures/Attention Mechanism.md",
-    "src/content/blog/LLM Architectures/Normalization.md",
-    "src/content/blog/GPU/Nvidia.md",
-    "src/content/blog/GPU/GPU_Architecture.md",
-    "src/content/blog/FineTuning/FineTuning.md",
-    "src/content/blog/LLM Architectures/Sarvam_30B.md",
     "src/content/blog/RL/Reinforce Learning.md",
+    "src/content/blog/LLM Architectures/Sarvam_30B.md",
+    "src/content/blog/LLM Architectures/Normalization.md",
+    "src/content/blog/LLM Architectures/Positional Encoding.md",
+    "src/content/blog/LLM Architectures/MLP.md",
+    "src/content/blog/LLM Architectures/Attention Mechanism.md",
+    "src/content/blog/GPU/GPU_Architecture.md",
+    "src/content/blog/GPU/Nvidia.md",
+    "src/content/blog/FineTuning/FineTuning.md",
+    "public/Pasted image 20261225182140.png",
+    "public/Pasted image 20261225182115.png",
+    "public/Pasted image 20261225182051.png",
+    "public/Pasted image 20261225182022.png",
+    "public/Pasted image 20261225181911.png",
+    "public/Pasted image 20261225181856.png",
+    "public/Pasted image 20261225181807.png",
+    "public/Pasted image 20261225180940.png",
+    "public/Pasted image 20261225110317.png",
+    "public/Pasted image 20261225105625.png",
     "src/content/blog/5D Parallelism/Data Parallelism.md.md",
     "2026-12-17.md",
     "src/content/blog/5D Parallelism",
@@ -237,7 +237,6 @@
     "node_modules/katex/contrib/mathtex-script-type/README.md",
     "node_modules/katex/contrib/mhchem/README.md",
     "node_modules/katex/contrib/copy-tex/README.md",
-    "node_modules/katex/contrib/auto-render/README.md",
-    "node_modules/katex/dist/README.md"
+    "node_modules/katex/contrib/auto-render/README.md"
   ]
 }
