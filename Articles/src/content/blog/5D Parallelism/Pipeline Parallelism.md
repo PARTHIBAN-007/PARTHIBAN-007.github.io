@@ -53,7 +53,8 @@ Still, there is a significant bubble (GPU idle time) and high activation memory 
 
 ### PipeDream (1F1B)
 PipeDream (1 Forward 1 Backward) interleaves forward and backward passes across micro-batches instead of running all forward passes first and all backward passes afterward. Because each earlier micro-batch finishes its backward pass much sooner, the activation memory consumption is reduced significantly.
-![](Pasted%20image%2020261221195603.png)
+![](Pasted%20image%2020261226105401.png)
+
 Before getting into the scheduling mechanism of 1F1B, let me explain the phases of processing. In a processing step, there are 3 phases:
  - Warmup State  
  - Steady State  
